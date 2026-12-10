@@ -1,6 +1,9 @@
 - name: Configure packages
   ansible.builtin.include_tasks: packages.yml
 
+- name: Configure unattended upgrades
+  ansible.builtin.include_tasks: unattended_upgrades.yml
+
 - name: Configure Python
   ansible.builtin.include_tasks: python.yml
 
