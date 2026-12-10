@@ -1,0 +1,21 @@
+// Managed by Ansible (common role). Do not edit on the host.
+
+Unattended-Upgrade::Allowed-Origins {
+    "${distro_id}:${distro_codename}";
+    "${distro_id}:${distro_codename}-security";
+    "${distro_id}ESMApps:${distro_codename}-apps-security";
+    "${distro_id}ESM:${distro_codename}-infra-security";
+};
+
+// Kernel security updates (linux-image-*) arrive via the -security origin above,
+// so they are installed automatically. A kernel update only takes effect after a
+// reboot, which is why Automatic-Reboot is on by default (see the role defaults).
+Unattended-Upgrade::Automatic-Reboot "{{ unattended_upgrades_automatic_reboot | ternary('true', 'false') }}";
+Unattended-Upgrade::Automatic-Reboot-WithUsers "true";
+Unattended-Upgrade::Automatic-Reboot-Time "{{ unattended_upgrades_reboot_time }}";
+
+Unattended-Upgrade::Remove-Unused-Kernel-Packages "true";
+Unattended-Upgrade::Remove-Unused-Dependencies "false";
+
+// Held packages (e.g. grub-pc, pinned by the packages role) are respected
+// automatically; do not blacklist the kernel here.
