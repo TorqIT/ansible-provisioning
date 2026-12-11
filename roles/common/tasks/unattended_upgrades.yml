@@ -23,11 +23,44 @@
 - name: Configure unattended-upgrades (security origins, kernel, auto-reboot)
   become: true
   ansible.builtin.template:
-    src: 52unattended-upgrades-pna.j2
-    dest: /etc/apt/apt.conf.d/52unattended-upgrades-pna
+    src: 52unattended-upgrades.j2
+    dest: /etc/apt/apt.conf.d/52unattended-upgrades
     owner: root
     group: root
     mode: "0644"
+
+- name: Create the apt-daily-upgrade.timer drop-in directory
+  become: true
+  ansible.builtin.file:
+    path: /etc/systemd/system/apt-daily-upgrade.timer.d
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+# Not Persistent: a VM that was off during the window must not upgrade (and reboot) on boot.
+- name: Run unattended-upgrade at the maintenance time in the maintenance timezone
+  become: true
+  ansible.builtin.copy:
+    dest: /etc/systemd/system/apt-daily-upgrade.timer.d/override.conf
+    owner: root
+    group: root
+    mode: "0644"
+    content: |
+      [Timer]
+      OnCalendar=
+      OnCalendar=*-*-* {{ unattended_upgrades_time }}:00 {{ unattended_upgrades_timezone }}
+      RandomizedDelaySec=0
+      Persistent=false
+  register: apt_daily_upgrade_timer_override
+
+- name: Reload systemd and restart apt-daily-upgrade.timer to pick up the schedule
+  become: true
+  ansible.builtin.systemd:
+    name: apt-daily-upgrade.timer
+    daemon_reload: true
+    state: restarted
+  when: apt_daily_upgrade_timer_override is changed
 
 - name: Ensure the unattended-upgrades service is enabled and running
   become: true
