@@ -1,10 +1,13 @@
 docker_data_root: "/var/lib/docker"
 
-# Reboots are owned entirely by unattended-upgrades (see tasks/unattended_upgrades.yml):
-# a kernel security update it installs is applied at the scheduled time below. Override
-# to false per host group for DB primaries or anything that needs an orchestrated reboot.
+# Reboots are owned entirely by unattended-upgrades (see tasks/unattended_upgrades.yml).
+# The upgrade runs at this wall-clock time in unattended_upgrades_timezone, whatever the
+# VM's own timezone, and reboots straight after if an update needs it. Override
+# unattended_upgrades_automatic_reboot to false per host group for DB primaries or
+# anything that needs an orchestrated reboot instead.
 unattended_upgrades_automatic_reboot: true
-unattended_upgrades_reboot_time: "02:00"
+unattended_upgrades_time: "02:00"
+unattended_upgrades_timezone: "America/Toronto"
 
 pip_install_packages:
   - name: docker

@@ -7,12 +7,13 @@ Unattended-Upgrade::Allowed-Origins {
     "${distro_id}ESM:${distro_codename}-infra-security";
 };
 
-// Kernel security updates (linux-image-*) arrive via the -security origin above,
-// so they are installed automatically. A kernel update only takes effect after a
-// reboot, which is why Automatic-Reboot is on by default (see the role defaults).
-Unattended-Upgrade::Automatic-Reboot "{{ unattended_upgrades_automatic_reboot | ternary('true', 'false') }}";
+// Kernel security updates (linux-image-*) arrive via the -security origin above and are
+// installed automatically; they only take effect after a reboot. The apt-daily-upgrade.timer
+// override starts the run in the maintenance window, so the reboot happens as soon as it
+// finishes: Automatic-Reboot-Time only accepts a time in the VM's own timezone.
+Unattended-Upgrade::Automatic-Reboot "{{ 'true' if unattended_upgrades_automatic_reboot else 'false' }}";
 Unattended-Upgrade::Automatic-Reboot-WithUsers "true";
-Unattended-Upgrade::Automatic-Reboot-Time "{{ unattended_upgrades_reboot_time }}";
+Unattended-Upgrade::Automatic-Reboot-Time "now";
 
 Unattended-Upgrade::Remove-Unused-Kernel-Packages "true";
 Unattended-Upgrade::Remove-Unused-Dependencies "false";
