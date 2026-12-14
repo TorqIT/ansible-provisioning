@@ -105,7 +105,7 @@
   community.docker.docker_container:
     name: nginx-proxy
     pull: always
-    image: nginxproxy/nginx-proxy:1.11@sha256:dd78565eca9742624655bb743723e0aeeab552153c4eea01095e4266c59150d5
+    image: nginxproxy/nginx-proxy:1.11@sha256:16a25b066fa4ddf21f35f9190046c34a8f37f2c445d2a3802d2e5c19ff794b9b
     restart_policy: "always"
     networks:
       - name: "{{ nginx_network }}"
