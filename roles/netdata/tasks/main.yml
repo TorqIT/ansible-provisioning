@@ -12,7 +12,7 @@
       - apparmor:unconfined
     env:
       NETDATA_CLAIM_TOKEN: "{{ netdata_claim_token }}"
-    hostname: "${{ netdata_hostname }}"
+    hostname: "{{ netdata_hostname }}"
     volumes:
       - netdataconfig:/etc/netdata
       - netdatalib:/var/lib/netdata
