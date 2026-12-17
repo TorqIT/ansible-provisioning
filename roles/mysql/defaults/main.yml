@@ -7,5 +7,8 @@ mysql_user: pimcore
 # the Pimcore application servers connect from other hosts in the network.
 mysql_bind_address: "{{ ansible_default_ipv4.address }}"
 
+# Hosts root may connect from. Like the root password, the image applies it only to an empty data directory.
+mysql_root_host: localhost
+
 # When true, every client must connect over TLS (Pimcore: PDO's MYSQL_ATTR_SSL_* connection options).
 mysql_require_secure_transport: false

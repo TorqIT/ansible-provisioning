@@ -1,3 +1,16 @@
+- name: Check that the MySQL root password is set and is not the sudo password
+  ansible.builtin.assert:
+    that:
+      - mysql_root_password is defined
+      - mysql_root_password | string | length > 0
+      - mysql_root_password | string != sudo_password | default('') | string
+      - mysql_root_password | string != ansible_become_password | default('') | string
+    fail_msg: >-
+      Set mysql_root_password (in the inventory vault) to a password of its own.
+      The container applies it only to an empty data directory, so on a server that already
+      has data also change root's password in MySQL to the new value.
+    quiet: true
+
 - name: Pull and run MySQL container
   become: true
   community.docker.docker_container:
@@ -10,7 +23,8 @@
     volumes:
       - mysql:/var/lib/mysql
     env:
-      MYSQL_ROOT_PASSWORD: "{{ mysql_root_password | default(sudo_password) }}"
+      MYSQL_ROOT_PASSWORD: "{{ mysql_root_password }}"
+      MYSQL_ROOT_HOST: "{{ mysql_root_host }}"
       MYSQL_DATABASE: "{{ mysql_database_name }}"
       MYSQL_USER: "{{ mysql_user }}"
       MYSQL_PASSWORD: "{{ mysql_password }}"

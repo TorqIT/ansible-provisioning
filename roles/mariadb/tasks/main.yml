@@ -1,3 +1,16 @@
+- name: Check that the MariaDB root password is set and is not the sudo password
+  ansible.builtin.assert:
+    that:
+      - mariadb_root_password is defined
+      - mariadb_root_password | string | length > 0
+      - mariadb_root_password | string != sudo_password | default('') | string
+      - mariadb_root_password | string != ansible_become_password | default('') | string
+    fail_msg: >-
+      Set mariadb_root_password (in the inventory vault) to a password of its own.
+      The container applies it only to an empty data directory, so on a server that already
+      has data also change root's password in MariaDB to the new value.
+    quiet: true
+
 - name: Pull and run MariaDB container
   become: true
   community.docker.docker_container:
@@ -10,7 +23,8 @@
     volumes:
       - mariadb:/var/lib/mysql
     env:
-      MARIADB_ROOT_PASSWORD: "{{ mariadb_root_password | default(sudo_password) }}"
+      MARIADB_ROOT_PASSWORD: "{{ mariadb_root_password }}"
+      MARIADB_ROOT_HOST: "{{ mariadb_root_host }}"
       MARIADB_DATABASE: "{{ mariadb_database_name }}"
       MARIADB_USER: "{{ mariadb_user }}"
       MARIADB_PASSWORD: "{{ mariadb_password }}"
