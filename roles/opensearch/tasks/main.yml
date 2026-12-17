@@ -29,5 +29,4 @@
     volumes:
       - opensearch:/usr/share/opensearch/data
     ports:
-      # Bind to loopback so 9200 is not published on 0.0.0.0; override opensearch_bind_address (e.g. the VM private IP) for cross-host access.
-      - "{{ opensearch_bind_address | default('127.0.0.1') }}:9200:9200/tcp"
+      - "{{ opensearch_bind_address }}:9200:9200/tcp"
