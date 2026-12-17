@@ -1,3 +1,10 @@
+# Ansible needs setfacl to hand its temporary files to the unprivileged runner user (become_user below).
+- name: Install acl
+  become: true
+  ansible.builtin.apt:
+    name: acl
+    state: present
+
 - name: Ensure runner user exists
   become: true
   ansible.builtin.user:
