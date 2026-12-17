@@ -1,2 +1,6 @@
 netdata_port: "19999"
 netdata_hostname: "{{ inventory_hostname }}"
+
+# Netdata Cloud reaches the claimed agent over its own outbound connection, so the local dashboard
+# needs no inbound access: open it through an SSH tunnel.
+netdata_bind_address: 127.0.0.1
