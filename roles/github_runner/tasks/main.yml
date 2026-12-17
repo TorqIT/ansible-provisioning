@@ -43,19 +43,49 @@
     path: "/home/{{ github_runner_user }}/actions-runner/.runner"
   register: runner_config
 
+- name: Check that a runner registration token is set
+  when: not runner_config.stat.exists
+  ansible.builtin.assert:
+    that:
+      - github_runner_token is defined
+      - github_runner_token | string | length > 0
+    fail_msg: The runner is not registered yet, so github_runner_token must be set.
+    quiet: true
+
+# The token reaches config.sh on stdin as ACTIONS_RUNNER_INPUT_TOKEN, never on a command line.
+# no_log hides this task's output, so the next task reports a failure.
 - name: Register GitHub Actions runner (only if not already registered)
   become: true
   become_user: "{{ github_runner_user }}"
   when: not runner_config.stat.exists
+  no_log: true
+  register: github_runner_registration
+  changed_when: github_runner_registration.rc | default(1) == 0
+  failed_when: false
   args:
     chdir: "/home/{{ github_runner_user }}/actions-runner"
+    executable: /bin/bash
+    stdin: "{{ github_runner_token }}"
   ansible.builtin.shell: |
-    ./config.sh --url {{ github_repo_url }} \
-                --token {{ github_runner_token }} \
-                --name {{ github_runner_name }} \
-                --labels {{ github_runner_labels }} \
-                --work {{ github_runner_work_directory }} \
+    set -euo pipefail
+    IFS= read -r ACTIONS_RUNNER_INPUT_TOKEN
+    export ACTIONS_RUNNER_INPUT_TOKEN
+    ./config.sh --url {{ github_repo_url | quote }} \
+                --name {{ github_runner_name | quote }} \
+                --labels {{ github_runner_labels | quote }} \
+                --work {{ github_runner_work_directory | quote }} \
                 --unattended
+
+- name: Fail if the runner registration failed
+  ansible.builtin.fail:
+    msg: >-
+      Runner registration failed (rc {{ github_runner_registration.rc | default('none') }}):
+      {{ github_runner_registration.msg | default('') }}
+      {{ github_runner_registration.stdout | default('') }}
+      {{ github_runner_registration.stderr | default('') }}
+  when:
+    - github_runner_registration is not skipped
+    - github_runner_registration.rc | default(1) != 0
 
 - name: Install systemd service
   become: true
