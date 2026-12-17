@@ -3,9 +3,8 @@
   ansible.builtin.user:
     name: "{{ github_runner_user }}"
     shell: /bin/bash
-    groups:
-      - docker
-    append: true
+    # Runner user is intentionally NOT in the docker group (docker group membership == root on the host).
+    # If this runner must build/run containers, use rootless Docker or a dedicated, ephemeral build host.
     create_home: true
 
 - name: Create runner directory
