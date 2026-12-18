@@ -1,0 +1,3 @@
+# Docker-published ports bypass the host firewall, so publish 3000 on the private address only:
+# Pimcore reaches Gotenberg from other hosts in the virtual network.
+gotenberg_bind_address: "{{ ansible_default_ipv4.address }}"

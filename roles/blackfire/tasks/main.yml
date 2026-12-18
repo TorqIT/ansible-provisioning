@@ -6,7 +6,7 @@
     image: blackfire/blackfire:2@sha256:33ed43148d15222564fadfcc58eb9952656a6a163e4890e706df82e8cfdb2ac2
     restart_policy: always
     ports:
-      - "8307:8307/tcp"
+      - "{{ blackfire_bind_address }}:8307:8307/tcp"
     env:
       BLACKFIRE_CLIENT_ID="{{ blackfire_client_id }}"
       BLACKFIRE_CLIENT_TOKEN="{{ blackfire_client_token }}"

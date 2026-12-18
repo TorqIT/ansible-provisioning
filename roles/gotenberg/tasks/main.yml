@@ -6,4 +6,4 @@
     image: gotenberg/gotenberg:8@sha256:aa552cc115db488e0f0bcb07446aac13071ad51505b642c84bb894500907b42b
     restart_policy: always
     ports:
-      - "3000:3000/tcp"
+      - "{{ gotenberg_bind_address }}:3000:3000/tcp"

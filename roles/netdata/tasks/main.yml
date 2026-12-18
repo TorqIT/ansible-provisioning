@@ -5,14 +5,14 @@
     image: netdata/netdata:latest@sha256:9af118977e5aebeded79c04b4023d01b72de37c362517c2d6812f8c1098f8202
     restart_policy: unless-stopped
     ports:
-      - "{{ netdata_port }}:19999/tcp"
+      - "{{ netdata_bind_address }}:{{ netdata_port }}:19999/tcp"
     capabilities:
       - SYS_PTRACE
     security_opts:
       - apparmor:unconfined
     env:
       NETDATA_CLAIM_TOKEN: "{{ netdata_claim_token }}"
-    hostname: "${{ netdata_hostname }}"
+    hostname: "{{ netdata_hostname }}"
     volumes:
       - netdataconfig:/etc/netdata
       - netdatalib:/var/lib/netdata
