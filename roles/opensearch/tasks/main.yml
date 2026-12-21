@@ -11,7 +11,7 @@
     name: opensearch
     pull: always
     state: started
-    image: opensearchproject/opensearch:2@sha256:be67c71b8d0e5edf1e9825145501c0136c3b8221206e1ce782ce17b04d0280b5
+    image: opensearchproject/opensearch:2@sha256:a18d1ba5245830372a50c159074e35caefbd9bf8300a3183815a5b6bae181b43
     restart_policy: always
     env:
       node.name: "opensearch"
