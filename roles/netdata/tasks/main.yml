@@ -2,7 +2,7 @@
   community.docker.docker_container:
     name: netdata
     pull: always
-    image: netdata/netdata:latest@sha256:9af118977e5aebeded79c04b4023d01b72de37c362517c2d6812f8c1098f8202
+    image: netdata/netdata:latest@sha256:4f965c8fb323e6815f4a7bbf847cf86d27ae2089feb9f0c6658b732c5990bebb
     restart_policy: unless-stopped
     ports:
       - "{{ netdata_bind_address }}:{{ netdata_port }}:19999/tcp"
