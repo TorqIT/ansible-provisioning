@@ -3,7 +3,7 @@
     name: blackfire
     pull: always
     state: started
-    image: blackfire/blackfire:2@sha256:33ed43148d15222564fadfcc58eb9952656a6a163e4890e706df82e8cfdb2ac2
+    image: blackfire/blackfire:2@sha256:3b8e12850415450b65ac444310a3e74629e7666f917699572afc72c73c148671
     restart_policy: always
     ports:
       - "{{ blackfire_bind_address }}:8307:8307/tcp"
